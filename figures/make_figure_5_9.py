@@ -1,25 +1,18 @@
-"""Figure D for section 5.3 — the basis of the felt match.
-
-Left panel: a mixed model over the 288 paired trials with the listener's own rating of
-how well the rendition matched its emotion target as the outcome, the two axis errors
-standardised as predictors, and a random intercept by participant.  The coefficient is
-therefore the change in felt match, in scale points, per standard deviation of axis
-error.  Error bars are 1.96 standard errors.
-
-Right panel: the same ordering inside each participant, as the absolute Pearson
-correlation between each axis error and that participant's felt-match ratings, with a
-line joining each participant's two values and a rule at the mean.
-
-Requires statsmodels.  Run from the folder holding contrasts.csv:
-    python make_figure_d.py
+"""Figure 5.9 - Association of valence and arousal error with the listener-rated match.
+Report file: ECHO Results D - basis of the felt match.png
+Run from this folder:  python make_figure_5_9.py
 """
-import numpy as np, pandas as pd
-from echo_figstyle import (plt, INK, MUTE, GRID, DK, MD, LT, W, RAMP,
-                           BASE, TICK, LABEL, TITLE, SMALL)
-import statsmodels.formula.api as smf
+import numpy as np
+from echo_figstyle import (plt, INK, MUTE, GRID, DK, W)
+from echo_figdata import contrasts
+OUT = "ECHO Results D - basis of the felt match.png"
+try:
+    import statsmodels.formula.api as smf
+except ImportError:
+    raise SystemExit("Figure 5.9 needs statsmodels:  pip install statsmodels")
 
 
-d = pd.read_csv("contrasts.csv")
+d = contrasts()
 IV = ["preset_val_err", "preset_aro_err"]
 
 # ------------------------------------------------ left panel: the mixed model
@@ -63,7 +56,7 @@ for y, v, e in zip([0, 1], vals, errs):
     axL.text(v + e + 0.035, y, f"{v:.3f}", fontsize=9.0, color=INK, va="center")
 axL.set_yticks([0, 1]); axL.set_yticklabels(labels)
 axL.set_xlim(0, 1.0); axL.set_ylim(-0.6, 1.6)
-axL.set_xlabel("Standardised weight on the felt match")
+axL.set_xlabel("Rating points per standard deviation of axis error")
 axL.set_title(f"Mixed model over {len(d)} trials", fontsize=9.7, color=MUTE, pad=6)
 for s in ("top", "right"):
     axL.spines[s].set_visible(False)
@@ -80,12 +73,12 @@ for x, col in ((0, 1), (1, 2)):
     axR.plot([x - 0.17, x + 0.17], [mu, mu], color=INK, lw=1.8, zorder=4)
 axR.set_xticks([0, 1]); axR.set_xticklabels(["Arousal", "Valence"])
 axR.set_xlim(-0.45, 1.45); axR.set_ylim(-0.03, 0.85)
-axR.set_ylabel("|r| with the felt match")
+axR.set_ylabel("|r| with the target-match rating")
 axR.set_title(f"Each participant, {n_val} of {len(per)} favour valence",
               fontsize=9.7, color=MUTE, pad=6)
 for s in ("top", "right"):
     axR.spines[s].set_visible(False)
 
-out = "ECHO Results D - basis of the felt match.png"
+out = OUT
 f.savefig(out, dpi=300, facecolor="white"); plt.close(f)
 print("wrote", out)
